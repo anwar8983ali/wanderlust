@@ -20,6 +20,7 @@ const bookingRouter = require("./routes/booking.js");
 const wishlistRouter = require("./routes/wishlist.js");
 const crypto = require("crypto");
 const adminRouter = require("./routes/admin.js");
+const chatbotRouter = require("./routes/chatbot.js");
 
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
@@ -301,26 +302,7 @@ app.get("/search", async (req, res) => {
   res.render("search/searchResults", { listings, query });
 });
 
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-app.post("/chatbot", async (req, res) => {
-  try {
-    const userMessage = req.body.message;
-
-    // Use fast Gemini model
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-    const result = await model.generateContent(userMessage);
-    const reply = result.response.text();
-
-    res.json({ reply });
-  } catch (err) {
-    console.error("Gemini error:", err);
-    res.json({ reply: "⚠️ Gemini is taking too long or failed." });
-  }
-});
+app.use("/", chatbotRouter);
 
 // 404 Route - Fixed version
 app.all("*", (req, res, next) => {

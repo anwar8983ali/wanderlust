@@ -8,6 +8,7 @@
   <!-- Project CSS -->
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/rating.css" />
+  <link rel="stylesheet" href="/css/chatbot.css" />
 
   <!-- Bootstrap CSS -->
   <link
@@ -76,126 +77,103 @@
   <script src="/js/script.js"></script>
   <script src="/js/navbar.js"></script>
 
-<!-- Floating Chatbot -->
-<div id="chatbot-btn">💬</div>
+  <!-- Floating Wanderlust Assistant -->
+  <button
+    id="chatbot-btn"
+    type="button"
+    commandfor="chatbot-panel"
+    command="toggle-popover"
+    aria-expanded="false"
+    aria-controls="chatbot-panel"
+    aria-label="Open Wanderlust Assistant"
+  >
+    <span class="chatbot-btn-icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+    <span>Ask AI</span>
+  </button>
 
-<div id="chatbot-box">
-  <div id="chat-header">Wanderlust Assistant ✨</div>
-  <div id="chat-messages"></div>
-  <div id="chat-input-area">
-      <input type="text" id="chat-input" placeholder="Ask me anything..." />
-    <button id="send-btn">Send</button>
-  </div>
-</div>
+  <dialog id="chatbot-panel" popover="manual" aria-labelledby="chatbot-title">
+    <header class="chat-header">
+      <div class="chat-brand">
+        <div class="chat-brand-avatar" aria-hidden="true">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+        <div class="chat-brand-text">
+          <h2 id="chatbot-title" class="chat-title">Wanderlust Assistant</h2>
+          <p class="chat-subtitle">Stays, reviews, pricing &amp; availability</p>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button
+          id="chat-new-btn"
+          type="button"
+          class="chat-icon-btn"
+          aria-label="Start new chat"
+          title="New chat"
+        >
+          <i class="fa-solid fa-pen-to-square"></i>
+        </button>
+        <button
+          id="chat-expand-btn"
+          type="button"
+          class="chat-icon-btn"
+          aria-pressed="false"
+          aria-label="Expand chat size"
+          title="Expand / compact"
+        >
+          <i class="fa-solid fa-expand"></i>
+        </button>
+        <button
+          id="chat-close-btn"
+          type="button"
+          class="chat-icon-btn"
+          commandfor="chatbot-panel"
+          command="hide-popover"
+          aria-label="Close Wanderlust Assistant"
+          title="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </header>
 
-<style>
-/* Floating button */
-#chatbot-btn {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  background: #fe424d;
-  color: white;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-  z-index: 1000;
-}
+    <div id="chat-context-bar" class="chat-context-bar" hidden>
+      <span class="chat-context-pill">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <span id="chat-context-label"></span>
+      </span>
+    </div>
 
-/* Chatbox */
-#chatbot-box {
-  position: fixed;
-  bottom: 90px;
-  right: 20px;
-  width: 300px;
-  height: 400px;
-  background: white;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
-  display: none;
-  flex-direction: column;
-  z-index: 1000;
-}
+    <div id="chat-messages" role="log" aria-live="polite" aria-label="Conversation history"></div>
 
-#chat-header {
-  background: #fe424d;
-  color: white;
-  padding: 10px;
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
-  text-align: center;
-  font-weight: bold;
-}
+    <div class="chat-composer-wrap">
+      <form id="chat-form" class="chat-composer">
+        <div class="growable-textarea" data-replicated-value="">
+          <textarea
+            id="chat-input"
+            rows="1"
+            placeholder="Ask about any stay, price, reviews, or dates..."
+            aria-label="Ask Wanderlust Assistant"
+          ></textarea>
+        </div>
+        <button id="send-btn" type="submit" aria-label="Send message" title="Send">
+          <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+        </button>
+      </form>
+      <div class="chat-composer-hint">
+        <span>Enter to send · Shift+Enter for new line</span>
+      </div>
+    </div>
+  </dialog>
 
-#chat-messages {
-  flex: 1;
-  padding: 10px;
-  overflow-y: auto;
-  font-size: 14px;
-}
-
-#chat-input-area {
-  display: flex;
-  border-top: 1px solid #ddd;
-}
-
-#chat-input {
-  flex: 1;
-  padding: 8px;
-  border: none;
-  outline: none;
-}
-
-#send-btn {
-  background: #fe424d;
-  color: white;
-  border: none;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-</style>
-
-<script>
-const chatBtn = document.getElementById("chatbot-btn");
-const chatBox = document.getElementById("chatbot-box");
-const messagesDiv = document.getElementById("chat-messages");
-const sendBtn = document.getElementById("send-btn");
-const input = document.getElementById("chat-input");
-
-// Toggle chatbot
-chatBtn.addEventListener("click", () => {
-  chatBox.style.display = chatBox.style.display === "flex" ? "none" : "flex";
-});
-
-// Send message
-sendBtn.addEventListener("click", async () => {
-  const message = input.value.trim();
-  if (!message) return;
-
-  messagesDiv.innerHTML += `<p><b>You:</b> ${message}</p>`;
-  input.value = "";
-  messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-  const res = await fetch("/chatbot", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message }),
-  });
-
-  const data = await res.json();
-  messagesDiv.innerHTML += `<p><b>Bot:</b> ${data.reply}</p>`;
-  messagesDiv.scrollTop = messagesDiv.scrollHeight;
-});
-</script>
-
-
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+    }
+    if (!("commandForElement" in HTMLButtonElement.prototype)) {
+      import("https://esm.run/invokers-polyfill");
+    }
+  </script>
+  <script src="/js/chatbot.js"></script>
 </body>
 </html>
 
